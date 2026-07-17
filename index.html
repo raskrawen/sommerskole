@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <title>Nedtælling..</title>
+  <title>Nedtælling</title>
 
   <style>
     * {
@@ -20,7 +20,12 @@
       font-family: Arial, Helvetica, sans-serif;
       color: white;
       background:
-        radial-gradient(circle at top, #293b67 0%, #111827 45%, #05070d 100%);
+        radial-gradient(
+          circle at top,
+          #293b67 0%,
+          #111827 45%,
+          #05070d 100%
+        );
     }
 
     .countdown {
@@ -86,11 +91,25 @@
     }
 
     .finished {
-      font-size: clamp(4rem, 17vw, 12rem);
+      font-size: clamp(2rem, 6vw, 4rem);
+      font-weight: 700;
+      line-height: 1;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.75);
+    }
+
+    .solution {
+      margin-top: 2rem;
+      font-size: clamp(4rem, 18vw, 13rem);
       font-weight: 900;
       line-height: 0.95;
       text-transform: uppercase;
-      text-shadow: 0 0 50px rgba(120, 180, 255, 0.55);
+      letter-spacing: 0.04em;
+      color: white;
+      text-shadow:
+        0 0 25px rgba(120, 180, 255, 0.55),
+        0 0 60px rgba(120, 180, 255, 0.35),
+        0 10px 40px rgba(0, 0, 0, 0.45);
       animation: pulse 1.2s ease-in-out infinite alternate;
     }
 
@@ -122,13 +141,17 @@
       .target {
         margin-top: 2rem;
       }
+
+      .solution {
+        letter-spacing: 0.01em;
+      }
     }
   </style>
 </head>
 
 <body>
   <main class="countdown">
-    <h1 class="heading">Tid til lørdag..</h1>
+    <h1 id="heading" class="heading">Tid til lørdag</h1>
 
     <div id="timer" class="timer">
       <div class="time-group">
@@ -164,6 +187,7 @@
   <script>
     const timerElement = document.querySelector("#timer");
     const targetElement = document.querySelector("#target");
+    const headingElement = document.querySelector("#heading");
 
     const daysElement = document.querySelector("#days");
     const hoursElement = document.querySelector("#hours");
@@ -174,13 +198,19 @@
       const now = new Date();
       const target = new Date(now);
 
-      const daysUntilSaturday = (6 - now.getDay() + 7) % 7;
+      const daysUntilSaturday =
+        (6 - now.getDay() + 7) % 7;
 
-      target.setDate(now.getDate() + daysUntilSaturday);
+      target.setDate(
+        now.getDate() + daysUntilSaturday
+      );
+
       target.setHours(18, 0, 0, 0);
 
-      // Hvis det allerede er lørdag efter kl. 18,
-      // vælges næste lørdag.
+      /*
+        Hvis det allerede er lørdag efter kl. 18,
+        vælges næste lørdag.
+      */
       if (target <= now) {
         target.setDate(target.getDate() + 7);
       }
@@ -204,23 +234,47 @@
       return String(number).padStart(2, "0");
     }
 
+    function showSolution() {
+      headingElement.textContent = "";
+
+      timerElement.innerHTML = `
+        <div>
+          <div class="finished">Det er tid</div>
+          <div class="solution">Tre ord</div>
+        </div>
+      `;
+
+      targetElement.textContent = "";
+    }
+
     function updateCountdown() {
       const now = new Date();
       const difference = targetDate - now;
 
       if (difference <= 0) {
-        timerElement.innerHTML = '<div class="finished">Det er tid!</div>';
-        targetElement.textContent = "";
+        showSolution();
         clearInterval(interval);
         return;
       }
 
-      const totalSeconds = Math.floor(difference / 1000);
+      const totalSeconds =
+        Math.floor(difference / 1000);
 
-      const days = Math.floor(totalSeconds / 86400);
-      const hours = Math.floor((totalSeconds % 86400) / 3600);
-      const minutes = Math.floor((totalSeconds % 3600) / 60);
-      const seconds = totalSeconds % 60;
+      const days =
+        Math.floor(totalSeconds / 86400);
+
+      const hours =
+        Math.floor(
+          (totalSeconds % 86400) / 3600
+        );
+
+      const minutes =
+        Math.floor(
+          (totalSeconds % 3600) / 60
+        );
+
+      const seconds =
+        totalSeconds % 60;
 
       daysElement.textContent = pad(days);
       hoursElement.textContent = pad(hours);
@@ -230,7 +284,8 @@
 
     updateCountdown();
 
-    const interval = setInterval(updateCountdown, 1000);
+    const interval =
+      setInterval(updateCountdown, 1000);
   </script>
 </body>
 </html>
