@@ -12,7 +12,7 @@ async function loadWords() {
     }
 
     const payload = await response.json();
-    const rawWords = Array.isArray(payload?.words) ? payload.words : [];
+    const rawWords = payload && Array.isArray(payload.words) ? payload.words : [];
     words = rawWords
       .filter((word) => typeof word === 'string')
       .map((word) => word.trim())
